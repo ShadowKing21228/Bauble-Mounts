@@ -1,12 +1,52 @@
+apply plugin: stonecutter.current.version.startsWith('26') ? 'dev.architectury.loom-no-remap' : 'dev.architectury.loom'
+apply plugin: 'architectury-plugin'
+apply from: rootProject.file('gradle/scripts/node.gradle')
+
+def dataLine = unobfuscated ? '26' : minecraftVersion == '1.21.1' ? '121' : 'legacy'
+
 architectury {
-    common rootProject.enabled_platforms.split(',')
+    common enabled_platforms.split(',')
+}
+
+sourceSets {
+    main {
+        resources.srcDir rootProject.file("common/src/main/resources-${dataLine}")
+    }
 }
 
 dependencies {
-    // We depend on Fabric Loader here to use the Fabric @Environment annotations,
-    // which get remapped to the correct annotations on each platform.
-    // Do NOT use other classes from Fabric Loader.
-    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    add unobfuscated ? 'compileOnly' : 'modCompileOnly', "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    add modConfig, "dev.architectury:architectury:${architectury_version}"
+    implementation "com.github.DeusSixik:YamlConfig:${rootProject.yamlconfig_version}"
+}
 
-    modImplementation "dev.architectury:architectury:$rootProject.architectury_api_version"
+processResources {
+    def props = [java: java_version]
+    inputs.properties props
+    filesMatching('baublemounts.mixins.json') {
+        expand props
+    }
+}
+
+tasks.matching { it.name.startsWith('transformProduction') }.configureEach {
+    doFirst {
+        project.file('.gradle/.architectury-transformer').mkdirs()
+    }
+}
+
+if (minecraftVersion == '1.18.2') {
+    processResources {
+        filesMatching('data/baublemounts/recipes/mountbaublebroken.json') {
+            filter { String line -> line.replace('minecraft:echo_shard', 'minecraft:amethyst_shard') }
+        }
+    }
+}
+
+if (rootProject.hasProperty('selfTest')) {
+    processResources {
+        inputs.property 'selfTest', true
+        filesMatching('baublemounts.mixins.json') {
+            filter { String line -> line.replace('"StopRidingMixin"', '"StopRidingMixin", "SelfTestMixin"') }
+        }
+    }
 }

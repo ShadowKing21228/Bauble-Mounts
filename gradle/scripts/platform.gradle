@@ -1,0 +1,64 @@
+
+def commonPath = ":common:${minecraftVersion}"
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    if (unobfuscated) {
+        common(project(path: commonPath)) { transitive = false }
+    } else {
+        common(project(path: commonPath, configuration: 'namedElements')) { transitive = false }
+    }
+
+    implementation "com.github.DeusSixik:YamlConfig:${rootProject.yamlconfig_version}"
+    shadowBundle("com.github.DeusSixik:YamlConfig:${rootProject.yamlconfig_version}") { transitive = false }
+    shadowBundle("org.yaml:snakeyaml:${rootProject.snakeyaml_version}") { transitive = false }
+}
+
+if (unobfuscated) {
+    jar {
+        archiveClassifier = 'raw'
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = unobfuscated ? '' : 'dev-shadow'
+    relocate 'ca.spottedleaf.yamlconfig', 'net.shadowking21.baublemounts.shadow.yamlconfig'
+    relocate 'org.yaml.snakeyaml', 'net.shadowking21.baublemounts.shadow.snakeyaml'
+}
+
+if (!unobfuscated) {
+    remapJar {
+        inputFile = shadowJar.archiveFile
+    }
+}
+
+assemble.dependsOn shadowJar
+
+processResources {
+    def props = [
+            version        : project.version,
+            minecraft      : minecraft_dependency,
+            minecraft_range: minecraft_range,
+            java           : java_version,
+            architectury   : architectury_version,
+            pack_format    : pack_format
+    ]
+    inputs.properties props
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand props
+    }
+}

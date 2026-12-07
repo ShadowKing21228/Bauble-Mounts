@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "ICI",
+    "IGI"
+  ],
+  "key": {
+    "I": "minecraft:gold_nugget",
+    "G": "minecraft:echo_shard",
+    "C": "baublemounts:mount_bauble_broken"
+  },
+  "result": {
+    "id": "baublemounts:mount_bauble"
+  }
+}

@@ -1,0 +1,37 @@
+modLoader = "javafml"
+loaderVersion = "*"
+issueTrackerURL = "https://github.com/ShadowKing21228/Bauble-Mounts/issues"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "baublemounts"
+version = "${version}"
+displayName = "Bauble Mounts"
+authors = "ShadowKing21"
+description = '''
+    A mod that allows you to “carry” your mounts always with you!
+'''
+
+[[mixins]]
+config = "baublemounts.mixins.json"
+
+[[dependencies.baublemounts]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.baublemounts]]
+modId = "architectury"
+type = "required"
+versionRange = "[${architectury},)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.baublemounts]]
+modId = "curios"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

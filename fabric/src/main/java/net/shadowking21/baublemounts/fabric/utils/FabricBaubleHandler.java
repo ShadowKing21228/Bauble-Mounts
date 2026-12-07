@@ -1,44 +1,42 @@
 package net.shadowking21.baublemounts.fabric.utils;
 
-import dev.emi.trinkets.api.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.shadowking21.baublemounts.utils.IBaublesHandler;
+//? if >=26 {
+/*import eu.pb4.trinkets.api.TrinketInventory;
+import eu.pb4.trinkets.api.TrinketsApi;
+*///?} else {
+import dev.emi.trinkets.api.TrinketInventory;
+import dev.emi.trinkets.api.TrinketsApi;
+//?}
 
-import java.util.Map;
+import java.util.Optional;
 
 public class FabricBaubleHandler implements IBaublesHandler {
 
     @Override
     public ItemStack getMountBauble(Player player) {
-        return TrinketsApi.getTrinketComponent(player).map(comp -> {
-            Map<String, Map<String, TrinketInventory>> groups = comp.getInventory();
-            Map<String, TrinketInventory> legsGroup = groups.get("legs");
-
-            if (legsGroup != null) {
-                TrinketInventory slotInventory = legsGroup.get("mountbauble");
-
-                if (slotInventory != null) {
-                    return slotInventory.getItem(0);
-                }
-            }
-            return ItemStack.EMPTY;
-        }).orElse(ItemStack.EMPTY);
+        return slot(player).map(inventory -> inventory.getItem(0)).orElse(ItemStack.EMPTY);
     }
 
     @Override
     public void updateMountBauble(Player player, ItemStack newMountBauble) {
-        TrinketsApi.getTrinketComponent(player).ifPresent(comp -> {
-            comp.forEach((slotReference, itemStack) -> {
-                SlotType slotType = slotReference.inventory().getSlotType();
-                if (slotType.getName().equals("mountbauble") &&
-                        slotType.getGroup().equals("legs")) {
-
-                    slotReference.inventory().setItem(0, newMountBauble);
-                }
-            });
+        slot(player).ifPresent(inventory -> {
+            inventory.setItem(0, newMountBauble);
+            inventory.setChanged();
         });
-
     }
 
+    private static Optional<TrinketInventory> slot(Player player) {
+        //? if >=26 {
+        /*return Optional.ofNullable(TrinketsApi.getAttachment(player))
+                .map(attachment -> attachment.getInventory().get("legs"))
+                .map(group -> group.get("mountbauble"));
+        *///?} else {
+        return TrinketsApi.getTrinketComponent(player)
+                .map(component -> component.getInventory().get("legs"))
+                .map(group -> group.get("mountbauble"));
+        //?}
+    }
 }

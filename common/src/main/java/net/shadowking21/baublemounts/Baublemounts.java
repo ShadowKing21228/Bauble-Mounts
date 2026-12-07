@@ -12,17 +12,14 @@ public final class Baublemounts {
 
     public static final String MOD_ID = "baublemounts";
 
-    public static final boolean IS_CLIENT_SIDE = Platform.getEnvironment() == Env.CLIENT;
-
-    //public static final Supplier<RegistrarManager> REGISTRAR_MANAGER = Suppliers.memoize(() -> RegistrarManager.get(MOD_ID));
-
     public static void init() {
+        BMConfig.load();
         ItemRegistry.init();
         SoundRegistry.init();
         PacketRegistry.init();
         MBEvents.init();
 
-        if (IS_CLIENT_SIDE)
+        if (Platform.getEnvironment() == Env.CLIENT)
             clientInit();
     }
 

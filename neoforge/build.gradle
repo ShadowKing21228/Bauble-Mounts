@@ -1,0 +1,24 @@
+apply plugin: stonecutter.current.version.startsWith('26') ? 'dev.architectury.loom-no-remap' : 'dev.architectury.loom'
+apply plugin: 'architectury-plugin'
+apply plugin: 'com.gradleup.shadow'
+apply from: rootProject.file('gradle/scripts/node.gradle')
+
+architectury {
+    platformSetupLoomIde()
+    neoForge()
+}
+
+apply from: rootProject.file('gradle/scripts/platform.gradle')
+
+configurations {
+    developmentNeoForge.extendsFrom common
+}
+
+dependencies {
+    neoForge "net.neoforged:neoforge:${neoforge_version}"
+    add modConfig, "dev.architectury:architectury-neoforge:${architectury_version}"
+    add modConfig, "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    forgeRuntimeLibrary "com.github.DeusSixik:YamlConfig:${rootProject.yamlconfig_version}"
+
+    shadowBundle project(path: ":common:${minecraftVersion}", configuration: 'transformProductionNeoForge')
+}

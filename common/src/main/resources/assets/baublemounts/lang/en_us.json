@@ -9,11 +9,12 @@
   "tooltip.baublemounts.getname" : "Mount Name: %s",
   "tooltip.baublemounts.gethealth" : "Mount Health: %s",
   "tooltip.baublemounts.desc" : "§oPress Shift for more information",
-  "tooltip.baublemounts.shiftdesc" : "With this item, you can store mounts by pressing RMB on them. You can then release the mount by pressing RMB again on the unit, or put it in the §eMount Bauble§r slot. To release or take a mount from a slot, press %s",
-  "tooltip.baublemounts.shiftdescbroken" : "This bauble is broken because the mount inside it died while outside. Repair it by crafting it so that the mount can be summoned again.",
-  "tooltip.baublemounts.vehicleshiftdesc" : "With this item, you can store vehicles by pressing RMB on them. You can then release the vehicle by pressing RMB again on the unit, or put it in the §eMount Bauble§r slot. To release or take a vehicle from a slot, press %s",
-  "tooltip.baublemounts.vehicleshiftdescbroken" : "This bauble is broken because the vehicle inside it died while outside. Repair it by crafting it so that the vehicle can be summoned again.",
+  "tooltip.baublemounts.shiftdesc" : "With this item, you can store mounts\nby pressing RMB on them.\nYou can then release the mount by pressing\nRMB again on a block, or put it\nin the §eMount Bauble§r slot.\nTo release or take a mount from a slot,\npress %s",
+  "tooltip.baublemounts.shiftdescbroken" : "This bauble is broken because the mount\ninside it died while outside.\nRepair it by crafting it so that\nthe mount can be summoned again.",
+  "tooltip.baublemounts.vehicleshiftdesc" : "With this item, you can store vehicles\nby pressing RMB on them.\nYou can then release the vehicle by pressing\nRMB again on a block, or put it\nin the §eMount Bauble§r slot.\nTo release or take a vehicle from a slot,\npress %s",
+  "tooltip.baublemounts.vehicleshiftdescbroken" : "This bauble is broken because the vehicle\ninside it died while outside.\nRepair it by crafting it so that\nthe vehicle can be summoned again.",
   "sounds.baublemounts.mount_summon": "Mount Summon",
   "sounds.baublemounts.mount_unsummon": "Mount Disappear",
-  "trinkets.slot.legs.mountbauble": "Mount Bauble"
+  "trinkets.slot.legs.mountbauble": "Mount Bauble",
+  "key.category.baublemounts.main": "Bauble Mounts"
 }

@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[47,)"
+loaderVersion = "*"
 issueTrackerURL = "https://github.com/ShadowKing21228/Bauble-Mounts/issues"
 license = "All Rights Reserved"
 
@@ -11,42 +11,24 @@ authors = "ShadowKing21"
 description = '''
     A mod that allows you to “carry” your mounts always with you!
 '''
-#logoFile = ""
-
-[[dependencies.baublemounts]]
-modId = "forge"
-mandatory = true
-versionRange = "[47,)"
-ordering = "NONE"
-side = "BOTH"
 
 [[dependencies.baublemounts]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.20.1,)"
+versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.baublemounts]]
 modId = "architectury"
 mandatory = true
-versionRange = "[9.2.14,)"
+versionRange = "[${architectury},)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.baublemounts]]
 modId = "curios"
 mandatory = true
-versionRange = "[5,)"
+versionRange = "*"
 ordering = "NONE"
 side = "BOTH"
-
-[[dependencies.baublemounts]]
-modId = "shadowconfig"
-mandatory = true
-versionRange = "[1.0.4,)"
-ordering = "NONE"
-side = "BOTH"
-
-
-

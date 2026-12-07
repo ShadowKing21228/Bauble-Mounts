@@ -1,30 +1,33 @@
 package net.shadowking21.baublemounts.forge.event;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.shadowking21.baublemounts.utils.MountUtils;
+import top.theillusivec4.curios.api.event.CurioUnequipEvent;
+//? if >=1.20 {
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.shadowking21.baublemounts.registry.ItemRegistry;
-import net.shadowking21.baublemounts.utils.MountUtils;
-import top.theillusivec4.curios.api.event.CurioUnequipEvent;
-
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+//?}
 
 public class BMForgeEvents {
-
-    private static final String BOOK_OF_DRAGONS_DRAGON_BASE = "net.magister.bookofdragons.entity.base.dragon.DragonBase";
-
-    private static final boolean BOOK_OF_DRAGON_MOD = ModList.get().isLoaded("bookofdragons");
 
     @SubscribeEvent
     public void onMountBaubleUnequip(CurioUnequipEvent event) {
 
-        if (event.getEntity() instanceof Player player
+        //? if >=1.19 {
+        var entity = event.getEntity();
+        //?} else {
+        /*var entity = event.getEntityLiving();
+        *///?}
+
+        if (entity instanceof Player player
                 && MountUtils.isMountBauble(event.getStack().getItem())
                 && player.isPassenger()
                 && MountUtils.isMountBaubleEqualOnPlayer(player, player.getVehicle()))
@@ -32,6 +35,11 @@ public class BMForgeEvents {
             player.stopRiding();
         }
     }
+
+    //? if >=1.20 {
+    private static final String BOOK_OF_DRAGONS_DRAGON_BASE = "net.magister.bookofdragons.entity.base.dragon.DragonBase";
+
+    private static final boolean BOOK_OF_DRAGON_MOD = ModList.get().isLoaded("bookofdragons");
 
     @SubscribeEvent
     public void onBookOfDragonsDragonInteract(PlayerInteractEvent.EntityInteract event) {
@@ -83,4 +91,5 @@ public class BMForgeEvents {
             return false;
         }
     }
+    //?}
 }

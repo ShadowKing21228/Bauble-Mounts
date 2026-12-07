@@ -1,0 +1,248 @@
+name: Build and Release
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      github-release-created: ${{ steps.github-release.outcome == 'success' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect release
+        id: version
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          get_version() { grep -E '^mod_version=' | head -n1 | cut -d= -f2- | tr -d '\r[:space:]'; }
+
+          NEW=$(get_version < gradle.properties)
+          if [ -z "$NEW" ]; then
+            echo "mod_version not found in gradle.properties" >&2
+            exit 1
+          fi
+
+          OLD=""
+          if [ -n "$BEFORE" ] && ! [[ "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            OLD=$(git show "$BEFORE:gradle.properties" 2>/dev/null | get_version || true)
+          fi
+
+          echo "old=$OLD new=$NEW ref=$GITHUB_REF"
+
+          RELEASE=false
+          if [ "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH" ] && [ -n "$OLD" ] && [ "$OLD" != "$NEW" ]; then
+            RELEASE=true
+          fi
+
+          if [ "$RELEASE" = "true" ] && git ls-remote --exit-code --tags origin "refs/tags/v$NEW" >/dev/null 2>&1; then
+            echo "Tag v$NEW already exists, skipping release"
+            RELEASE=false
+          fi
+
+          PRE=false
+          if [[ "$NEW" =~ (alpha|beta|rc|snapshot|pre|[0-9][ab]$) ]]; then PRE=true; fi
+
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Collect release jars
+        shell: bash
+        env:
+          MOD_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          copy_jar() {
+            local minecraft=$1 loader=$2
+            local destination="release-files/$loader-$minecraft"
+            mkdir -p "$destination"
+            cp "$loader/versions/$minecraft/build/libs/BaubleMounts-$loader-$minecraft-$MOD_VERSION.jar" "$destination/"
+          }
+
+          for minecraft in 1.18.2 1.19.2 1.20.1; do
+            copy_jar "$minecraft" fabric
+            copy_jar "$minecraft" forge
+          done
+          for minecraft in 1.21.1 26.1.2 26.2 26.3; do
+            copy_jar "$minecraft" fabric
+            copy_jar "$minecraft" neoforge
+          done
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: baublemounts-${{ github.sha }}
+          if-no-files-found: error
+          path: release-files/
+          overwrite: true
+          retention-days: 14
+
+      - name: Create tag and GitHub release
+        id: github-release
+        if: steps.version.outputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Bauble Mounts ${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
+          files: release-files/**/*.jar
+          fail_on_unmatched_files: true
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.github-release-created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: '1.18.2'
+            loader: fabric
+            name: Fabric
+            dependencies: |
+              architectury-api(required)
+              fabric-api(required)
+              trinkets(required)
+          - minecraft: '1.18.2'
+            loader: forge
+            name: Forge
+            dependencies: |
+              architectury-api(required)
+              curios(required)
+          - minecraft: '1.19.2'
+            loader: fabric
+            name: Fabric
+            dependencies: |
+              architectury-api(required)
+              fabric-api(required)
+              trinkets(required)
+          - minecraft: '1.19.2'
+            loader: forge
+            name: Forge
+            dependencies: |
+              architectury-api(required)
+              curios(required)
+          - minecraft: '1.20.1'
+            loader: fabric
+            name: Fabric
+            dependencies: |
+              architectury-api(required)
+              fabric-api(required)
+              trinkets(required)
+          - minecraft: '1.20.1'
+            loader: forge
+            name: Forge
+            dependencies: |
+              architectury-api(required)
+              curios(required)
+          - minecraft: '1.21.1'
+            loader: fabric
+            name: Fabric
+            dependencies: |
+              architectury-api(required)
+              fabric-api(required)
+              trinkets(required)
+          - minecraft: '1.21.1'
+            loader: neoforge
+            name: NeoForge
+            dependencies: |
+              architectury-api(required)
+              curios(required)
+          - minecraft: '26.1.2'
+            loader: fabric
+            name: Fabric
+            dependencies: |
+              architectury-api(required)
+              fabric-api(required)
+              trinkets-updated(required)#(ignore:curseforge)
+          - minecraft: '26.1.2'
+            loader: neoforge
+            name: NeoForge
+            dependencies: |
+              architectury-api(required)
+              curios(required)
+          - minecraft: '26.2'
+            loader: fabric
+            name: Fabric
+            dependencies: |
+              architectury-api(required)
+              fabric-api(required)
+              trinkets-updated(required)#(ignore:curseforge)
+          - minecraft: '26.2'
+            loader: neoforge
+            name: NeoForge
+            dependencies: |
+              architectury-api(required)
+              curios(required)
+          - minecraft: '26.3'
+            loader: fabric
+            name: Fabric
+            dependencies: |
+              architectury-api(required)
+              fabric-api(required)
+              trinkets-updated(required)#(ignore:curseforge)
+          - minecraft: '26.3'
+            loader: neoforge
+            name: NeoForge
+            dependencies: |
+              architectury-api(required)
+              curios(required)
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: baublemounts-${{ github.sha }}
+          path: release-files
+
+      - name: Publish ${{ matrix.name }} ${{ matrix.minecraft }} to CurseForge and Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          modrinth-id: ${{ secrets.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: release-files/${{ matrix.loader }}-${{ matrix.minecraft }}/BaubleMounts-${{ matrix.loader }}-${{ matrix.minecraft }}-${{ needs.build.outputs.version }}.jar
+          name: Bauble Mounts ${{ needs.build.outputs.version }} for Minecraft ${{ matrix.minecraft }} (${{ matrix.name }})
+          version: ${{ needs.build.outputs.version }}-${{ matrix.loader }}-${{ matrix.minecraft }}
+          version-type: ${{ needs.build.outputs.prerelease == 'true' && 'beta' || 'release' }}
+          loaders: ${{ matrix.loader }}
+          game-versions: ${{ matrix.minecraft }}
+          dependencies: ${{ matrix.dependencies }}

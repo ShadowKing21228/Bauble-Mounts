@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " CI",
+    "CGC",
+    " C "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "#baublemounts:gems",
+    "C": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "baublemounts:mount_bauble"
+  }
+}

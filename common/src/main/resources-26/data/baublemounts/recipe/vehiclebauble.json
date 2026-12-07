@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RTR",
+    "RBR",
+    "RMR"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "B": "minecraft:iron_ingot",
+    "T": "#baublemounts:gems",
+    "M": "minecraft:minecart"
+  },
+  "result": {
+    "id": "baublemounts:vehicle_bauble"
+  }
+}

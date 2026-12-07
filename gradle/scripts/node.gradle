@@ -1,0 +1,63 @@
+def mc = stonecutter.current.version
+def versionProperties = new Properties()
+rootProject.file("versions/${mc}.properties").withInputStream { versionProperties.load(it) }
+versionProperties.each { key, value -> ext.set(key as String, value) }
+
+def unobfuscated = (mc.tokenize('.')[0] as int) >= 26
+def loader = project.parent.name
+ext.unobfuscated = unobfuscated
+ext.minecraftVersion = mc
+ext.modConfig = unobfuscated ? 'implementation' : 'modImplementation'
+ext.modRuntimeConfig = unobfuscated ? 'runtimeOnly' : 'modRuntimeOnly'
+
+
+group = "${rootProject.maven_group}.${loader}"
+version = rootProject.mod_version
+
+base {
+    archivesName = "${rootProject.archives_name}-${loader}-${mc}"
+}
+
+architectury {
+    minecraft = mc
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://jitpack.io' }
+    maven { url = 'https://maven.architectury.dev/' }
+    maven { url = 'https://maven.theillusivec4.top/' }
+    maven { url = 'https://maven.ladysnake.org/releases' }
+    maven { url = 'https://maven.shedaniel.me/' }
+    maven { url = 'https://maven.neoforged.net/releases/' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraft:minecraft:${mc}"
+    if (!unobfuscated) {
+        mappings loom.officialMojangMappings()
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+    sourceCompatibility = JavaVersion.toVersion(java_version)
+    targetCompatibility = JavaVersion.toVersion(java_version)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version as int
+}
+
+if (!rootProject.hasProperty('selfTest')) {
+    sourceSets.main.java.exclude '**/selftest/**', '**/SelfTestMixin.java'
+}
